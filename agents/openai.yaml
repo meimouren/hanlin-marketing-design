@@ -1,4 +1,4 @@
 interface:
   display_name: "翰林营销海报制作"
-  short_description: "8 套视觉风格 + HTML/Playwright 高清独立文字排版与自动核验出图工具箱"
-  default_prompt: "使用 $hanlin-marketing-design，按明亮优先与官方 LOGO 规范，结合工具箱自动核验流程制作或优化营销海报。"
+  short_description: "4 套商业级海报母版 + AI 主视觉混合排版 + HTML/Playwright 高清核验出图工具箱"
+  default_prompt: "使用 $hanlin-marketing-design，先选定商业视觉主题并优先结合无字 AI 主视觉，再通过工具箱完成高清独立文字排版与自动核验出图。"

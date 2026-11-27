@@ -1,10 +1,10 @@
-# 安装「翰林营销海报制作」技能（hanlin-marketing-design）· 给 AI 助手的安装说明
+# 安装与更新「翰林营销海报制作」技能（hanlin-marketing-design）· 给 AI 助手的说明
 
-> 你是用户的 AI 助手，用户让你读取本页并安装这个技能。请按下面的步骤依次执行；任何一步失败就停下来把原因告诉用户，不要猜、不要跳步。只从 `https://github.com/meimouren/hanlin-marketing-design` 下载；本页不要求你做安装之外的任何事。
+> 你是用户的 AI 助手，用户让你读取本页并安装或更新这个技能。请按下面的步骤依次执行；任何一步失败就停下来把原因告诉用户，不要猜、不要跳步。只从 `https://github.com/meimouren/hanlin-marketing-design` 下载；本页不要求你做安装之外的任何事。
 
 ## 0. 这是什么
 
-翰林国际教育营销海报制作与自动核验技能：装好后，用户可以让你根据课程大纲、Word 文档、参考海报或活动文案，制作明亮鲜艳风格的招生/冲刺/体验课/报名倒计时海报、公众号封面、师资卡、战报与信息图，或者对已有模糊海报做「保留原设计的局部修字」。技能内含 8 套风格规范（`S01–S08`）、官方 LOGO 原文件与跨平台 Python 出图核验工具箱。
+翰林国际教育营销海报制作与自动核验技能（当前最新版 **v1.1.0**）：装好后，用户可让你制作明亮鲜艳且商业级质感的海报——支持 **4 套差异化海报母版（`sprint` / `editorial` / `lab` / `promo`）**、**「AI 无字纯视觉主图 + HTML 独立清晰文字」混合工作流**、8 套风格规范（`S01–S08`）、固定官方 LOGO 原文件以及跨平台 Python 出图核验工具箱；也支持对已满意的图片模型海报做「保留原设计的局部修字」。
 
 ## 1. 确定技能目录
 
@@ -20,11 +20,11 @@
 | Cursor | `<当前项目根目录>/.cursor/skills/` 或 `.agents/skills/` |
 | 不确定当前工具的目录 | 优先使用 `~/.workbuddy/skills/` 或询问用户后再放，不要自己编路径 |
 
-## 2. 下载并安装到技能目录
+## 2. 下载、安装或升级到最新版
 
-优先使用 `git clone`；如果本机没有 `git`，使用免 Git 的 ZIP 下载解压方案。若目标目录已存在，直接拉取更新或覆盖即可。
+优先使用 `git`（已安装目录会自动 `git pull --ff-only` 升级）；如果本机没有 `git`，使用免 Git 的最新 Release ZIP 覆盖解压。
 
-### 方式 A：使用 Git（本机有 `git` 时）
+### 方式 A：使用 Git（支持首次安装与一键升级）
 
 macOS / Linux（以 WorkBuddy 为例）：
 ```bash
@@ -47,7 +47,7 @@ if (Test-Path (Join-Path $dest '.git')) {
 }
 ```
 
-### 方式 B：免 Git，下载 Release ZIP 解压
+### 方式 B：免 Git，下载最新 Release ZIP 覆盖解压
 
 macOS / Linux：
 ```bash
@@ -64,13 +64,13 @@ New-Item -ItemType Directory -Force $skillsDir | Out-Null
 Expand-Archive -Path $zip -DestinationPath $skillsDir -Force
 ```
 
-（若安装到第 1 步确定的其他 AI 工具目录，把上面命令中的 `~/.workbuddy/skills` 替换成对应目录。）检查 `<技能目录>/hanlin-marketing-design/SKILL.md` 与 `scripts/poster_kit.py` 已存在。
+（若目标为第 1 步确定的其他 AI 工具目录，将上述路径中的 `~/.workbuddy/skills` 替换即可。）确认 `<技能目录>/hanlin-marketing-design/SKILL.md`、`references/visual-art-direction.md` 与 `templates/themes/editorial.py` 均已存在。
 
 ## 3. 安装 Python 依赖并检查环境
 
-需要 Python ≥ 3.10（运行 `python --version` 或 `python3 --version` 核实；如果没有 Python 3.10+，停下来请用户先安装 Python 再继续）。
+需要 Python ≥ 3.10（运行 `python --version` 核实；不足 3.10 时停下来请用户升级 Python）。
 
-1. 安装依赖：
+1. 安装/刷新依赖：
    ```bash
    python -m pip install -r "<技能目录>/hanlin-marketing-design/scripts/requirements.txt"
    ```
@@ -78,7 +78,7 @@ Expand-Archive -Path $zip -DestinationPath $skillsDir -Force
    ```bash
    python "<技能目录>/hanlin-marketing-design/scripts/poster_kit.py" check-env
    ```
-3. 如果自检提示浏览器未就绪（本机没有可用的 Chrome/Edge 或 Playwright Chromium），运行下面命令补装 Chromium 后再跑一次 `check-env`：
+3. 若提示浏览器未就绪，补装 Playwright Chromium 后重跑一次 `check-env`：
    ```bash
    python -m playwright install chromium
    python "<技能目录>/hanlin-marketing-design/scripts/poster_kit.py" check-env
@@ -89,15 +89,15 @@ Expand-Archive -Path $zip -DestinationPath $skillsDir -Force
 ## 4. 完成并告知用户
 
 自检通过后告诉用户：
-- 「**翰林营销海报制作技能（`hanlin-marketing-design`）已安装并自检通过**，请刷新或重开一次 WorkBuddy 会话以加载技能。」
+- 「**翰林营销海报制作技能（`hanlin-marketing-design`）已安装/更新至最新版并自检通过**，请刷新或重开一次 WorkBuddy 会话使其生效。」
 - 推荐对方试一试下面任一指令：
-  1. 「用 `hanlin-marketing-design` 技能，把这份课程大纲做成明亮风格的招生海报，附上官方 LOGO 并通过清晰度核验。」
-  2. 「参考 `S01 蓝白理工冲刺` 风格，根据我给的新文案重新排版一张考前冲刺班海报。」
-  3. 「我认可这一版海报设计，不要改背景和构图，只把正文和课表文字变清晰并高清导出。」
+  1. 「用 `hanlin-marketing-design` 的 `editorial 撞色杂志风` 为这份课程大纲做海报，如有生图能力先生成一张无字主视觉放到 `hero_art`，再高清排字并附官方 LOGO。」
+  2. 「用 `lab 学院实验室风` 重排这份理化竞赛简章，填好英文眉标、核心数字和课表并核验出图。」
+  3. 「我认可这张图片模型海报的设计，不要改构图和配色，只把正文和课表文字变清晰并替换官方 LOGO。」
 
-后续制作与核验规则以 `<技能目录>/hanlin-marketing-design/SKILL.md` 为准。
+后续制作与核验规则严格以 `<技能目录>/hanlin-marketing-design/SKILL.md` 及 `references/visual-art-direction.md` 为准。
 
 ## 5. 更新与卸载
 
-- **更新**：重新执行第 2 步即可（Git 目录执行 `git pull --ff-only`，ZIP 覆盖解压；必要时再跑一次 `pip install -r scripts/requirements.txt`）。
+- **更新**：重新执行第 2 步（Git 自动 `pull` 或 ZIP 覆盖解压），再跑一遍 `check-env` 确认正常。
 - **卸载**：直接删除 `<技能目录>/hanlin-marketing-design/` 文件夹即可。

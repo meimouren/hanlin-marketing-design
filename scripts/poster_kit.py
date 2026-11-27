@@ -43,7 +43,7 @@ LOGO_FILENAME = '翰林国际教育-LOGO-02.jpg'
 # 常用于排版但不一定出现在底稿里的字符，保证子集字体不缺字
 EXTRA_CHARS = (
     ''.join(chr(c) for c in range(0x20, 0x7F))
-    + '０１２３４５６７８９，。、；：？！“”‘’（）【】《》〈〉—–…·￥¥％＋－×÷→←↑↓↗★☆●○■□▲△◆◇✓✔①②③④⑤⑥⑦⑧⑨⑩'
+    + '０１２３４５６７８９，。、；：？！“”‘’（）【】《》〈〉—–…·•￥¥％＋－×÷→←↑↓↗★☆●○■□▲△◆◇✓✔①②③④⑤⑥⑦⑧⑨⑩'
     + '年月日周一二三四五六七八九十百千万元课时班型导师上课日期时间地点价格咨询扫码报名适合学生亮点安排'
 )
 
@@ -89,7 +89,7 @@ def load_copy(path) -> dict:
 
 
 # 这些键存放素材路径或二维码目标，不是画面文字
-ASSET_KEYS = {'photo', 'qr', 'qr_target', 'image', 'background', 'logo'}
+ASSET_KEYS = {'photo', 'qr', 'qr_target', 'image', 'background', 'logo', 'hero_bg', 'hero_art', 'contest_logo', 'art'}
 
 
 def flatten(data, prefix: str = '') -> dict:

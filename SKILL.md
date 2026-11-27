@@ -1,6 +1,16 @@
 ---
 name: hanlin-marketing-design
-description: 制作与优化翰林课程招生、考前冲刺、体验课、报名倒计时等营销海报及公众号封面、师资卡、战报、信息图。内置 8 套视觉风格（S01–S08）、明亮优先与官方 LOGO 规范、HTML/Playwright 高清独立文字排版工具箱、自动核验流水线与保留原设计的局部修字流程。
+description: |
+  制作与优化翰林课程招生、考前冲刺、体验课、报名倒计时等营销海报，以及公众号封面、师资卡、战报、信息图。
+  内置 8 套视觉风格（S01–S08）、明亮优先与官方 LOGO 规范、HTML/Playwright 高清独立文字排版工具箱、自动核验流水线与保留原设计的局部修字流程。
+  当用户提到做海报、改海报、重做海报、招生海报、冲刺班海报、体验课海报、报名倒计时、公众号封面、师资卡、战报、海报文字模糊/不清晰、替换官方 LOGO 或审计海报目录时，使用此 skill。
+homepage: https://github.com/meimouren/hanlin-marketing-design
+metadata:
+  openclaw:
+    emoji: 🎨
+    requires:
+      bins:
+        - python
 ---
 
 # 翰林营销海报制作
@@ -27,7 +37,7 @@ description: 制作与优化翰林课程招生、考前冲刺、体验课、报�
 
 ## 四、标准制作流程（使用工具箱）
 
-优先使用 `scripts/` 下的共享工具，**不要在各海报项目目录内重复造轮子（不要自己复制 `render.cjs` 或写死 Playwright 路径）**：
+优先使用 `scripts/` 下的共享工具（路径以当前已安装技能目录为准，例如 `~/.workbuddy/skills/hanlin-marketing-design/scripts/`），**不要在各海报项目目录内重复造轮子（不要自己复制 `render.cjs` 或写死 Playwright 路径）**：
 
 1. **新建项目骨架**：
    ```bash

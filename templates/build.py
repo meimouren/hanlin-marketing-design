@@ -17,6 +17,8 @@ def _find_kit_dir() -> Path:
         os.environ.get('POSTER_KIT_DIR'),
         ROOT.parent / '_工具箱',
         r'__SKILL_SCRIPTS__',
+        ROOT.parent / '.workbuddy/skills/hanlin-marketing-design/scripts',
+        Path.home() / '.workbuddy/skills/hanlin-marketing-design/scripts',
         ROOT.parent / '.agents/skills/hanlin-marketing-design/scripts',
         Path.home() / '.agents/skills/hanlin-marketing-design/scripts',
         Path.home() / '.gemini/config/skills/hanlin-marketing-design/scripts',

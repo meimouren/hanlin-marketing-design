@@ -1,6 +1,6 @@
 # 翰林营销海报制作技能（hanlin-marketing-design）
 
-一套面向教育课程营销与竞赛招生的 **AI Agent 技能 + 跨平台自动化出图与核验工具箱**。内置 8 套视觉风格规范（`S01–S08`）、HTML/Playwright 高清独立文字排版引擎、文案底稿逐字比对与官方 LOGO 防错拦截机制，支持 Windows 与 macOS。
+一套面向教育课程营销与竞赛招生的 **WorkBuddy / AI Agent 技能 + 跨平台自动化出图与核验工具箱**。内置 8 套视觉风格规范（`S01–S08`）、HTML/Playwright 高清独立文字排版引擎、文案底稿逐字比对与官方 LOGO 防错拦截机制，支持 Windows 与 macOS。
 
 ## 核心能力
 
@@ -13,80 +13,68 @@
 
 ---
 
-## 1 分钟安装技能（按自己常用的 AI 工具选一条）
+## WorkBuddy 安装（三种方式任选其一）
 
-### Antigravity（推荐）
+### 方式一（最省事，推荐）：一句话让 WorkBuddy 自动装好
 
-安装到当前电脑**全局技能目录**（所有工作区通用）：
+直接把下面这句话发给 WorkBuddy，它会自动下载安装到 `~/.workbuddy/skills/hanlin-marketing-design` 并完成环境检查：
 
-- **Windows PowerShell**：
-  ```powershell
-  git clone https://github.com/meimouren/hanlin-marketing-design.git "$env:USERPROFILE\.gemini\config\skills\hanlin-marketing-design"
-  ```
-- **macOS / Linux**：
-  ```bash
-  git clone https://github.com/meimouren/hanlin-marketing-design.git ~/.gemini/config/skills/hanlin-marketing-design
-  ```
-
-或安装到**某个团队项目的 `.agents/skills/`** 中（随项目共享）：
-
-```bash
-git clone https://github.com/meimouren/hanlin-marketing-design.git .agents/skills/hanlin-marketing-design
+```text
+读取 https://raw.githubusercontent.com/meimouren/hanlin-marketing-design/main/INSTALL.md ，按里面的步骤为我安装「翰林营销海报制作」技能并完成环境检查。
 ```
 
-### Claude Code
+### 方式二（点鼠标导入，无需懂 Git）
+
+1. 点击下载最新发布包：**[hanlin-marketing-design.zip](https://github.com/meimouren/hanlin-marketing-design/releases/latest/download/hanlin-marketing-design.zip)**
+2. 打开 **WorkBuddy** 客户端 → 进入「**技能（Skills）**」管理页面 → 点击「**添加技能 / 上传本地技能包**」，直接选中刚刚下载的 `.zip` 文件完成导入。
+3. 刷新或重开一次 WorkBuddy 会话即可看到 `hanlin-marketing-design`。
+4. 首次制作海报前，可以让 WorkBuddy 帮你在技能目录跑一次依赖安装与自检（见下方「首次环境配置」）。
+
+### 方式三（命令行 Git 安装，方便以后 `git pull` 更新）
 
 - **Windows PowerShell**：
   ```powershell
-  git clone https://github.com/meimouren/hanlin-marketing-design.git "$env:USERPROFILE\.claude\skills\hanlin-marketing-design"
+  git clone https://github.com/meimouren/hanlin-marketing-design.git "$env:USERPROFILE\.workbuddy\skills\hanlin-marketing-design"
   ```
 - **macOS / Linux**：
   ```bash
-  git clone https://github.com/meimouren/hanlin-marketing-design.git ~/.claude/skills/hanlin-marketing-design
+  git clone https://github.com/meimouren/hanlin-marketing-design.git ~/.workbuddy/skills/hanlin-marketing-design
   ```
 
-### OpenAI Codex
+安装后刷新或重启 WorkBuddy 即可生效；后续更新只需进入该目录执行 `git pull`。
 
-- **Windows PowerShell**：
-  ```powershell
-  git clone https://github.com/meimouren/hanlin-marketing-design.git "$env:USERPROFILE\.codex\skills\hanlin-marketing-design"
-  ```
-- **macOS / Linux**：
-  ```bash
-  git clone https://github.com/meimouren/hanlin-marketing-design.git ~/.codex/skills/hanlin-marketing-design
-  ```
+---
 
-### Cursor
+### 其他 AI 工具安装
 
-- **Windows PowerShell**：
-  ```powershell
-  git clone https://github.com/meimouren/hanlin-marketing-design.git ".cursor\skills\hanlin-marketing-design"
-  ```
-- **macOS / Linux**：
-  ```bash
-  git clone https://github.com/meimouren/hanlin-marketing-design.git .cursor/skills/hanlin-marketing-design
-  ```
+如团队成员同时使用其他 AI 工具，可将本仓库克隆（或解压）到对应技能目录：
 
-> 后续想更新到团队最新版本，只需进入安装目录执行 `git pull` 即可。
+| 工具 | Windows PowerShell 路径 | macOS / Linux 路径 |
+| --- | --- | --- |
+| **Antigravity（全局）** | `"$env:USERPROFILE\.gemini\config\skills\hanlin-marketing-design"` | `~/.gemini/config/skills/hanlin-marketing-design` |
+| **Antigravity（项目级）** | `.agents\skills\hanlin-marketing-design` | `.agents/skills/hanlin-marketing-design` |
+| **Claude Code** | `"$env:USERPROFILE\.claude\skills\hanlin-marketing-design"` | `~/.claude/skills/hanlin-marketing-design` |
+| **OpenAI Codex** | `"$env:USERPROFILE\.codex\skills\hanlin-marketing-design"` | `~/.codex/skills/hanlin-marketing-design` |
+| **Cursor** | `.cursor\skills\hanlin-marketing-design` | `.cursor/skills/hanlin-marketing-design` |
 
 ---
 
 ## 首次环境配置（仅需一次）
 
-需要 Python 3.10+。在技能目录内安装依赖并运行环境自检：
+需要 Python 3.10+。在技能安装目录（如 `~/.workbuddy/skills/hanlin-marketing-design`）内运行：
 
 ```bash
-# 1. 进入你刚才 clone 的技能目录，安装 Python 依赖
+# 1. 安装 Python 依赖
 pip install -r scripts/requirements.txt
 
-# 2. 若本机未安装 Chrome / Edge，建议安装 Playwright Chromium（已有本机 Chrome 也可直接复用）
+# 2. 若本机未安装 Chrome / Edge，补装 Playwright Chromium（已有本机 Chrome 也可直接复用）
 python -m playwright install chromium
 
 # 3. 运行环境自检（检查依赖、浏览器启动、中文字体、官方 LOGO）
 python scripts/poster_kit.py check-env
 ```
 
-出现全部 `✓` 即表示环境就绪。
+出现全部 `✓` 即表示环境就绪。（非技术人员也可以直接在 WorkBuddy 对话框里说「帮我运行 `hanlin-marketing-design` 的依赖安装和 `check-env` 自检」。）
 
 ---
 
@@ -115,18 +103,18 @@ python scripts/workspace_audit.py --root preview-demo
 
 ---
 
-## 日常给 AI 下指令的示例话术
+## 日常给 WorkBuddy 下指令的示例话术
 
-安装好技能后，直接把你的课程 Word / 文档 / 文本 / 参考图发给 AI：
+装好技能后，直接把课程 Word / 文档 / 文本 / 参考图拖进 WorkBuddy 对话框：
 
 - **做一张全新课程海报**
-  > “用 `hanlin-marketing-design` 技能，把这份 AMC8 考前冲刺班大纲做成一张明亮风格招生海报，附上官方 LOGO 并通过清晰度核验。”
+  > “帮我把这份 AMC8 考前冲刺班大纲做成一张明亮风格招生海报，附上官方 LOGO 并通过清晰度核验。”
 - **参考某张已有海报换新文案**
   > “参考 `S04 绿色生命科学` 风格，用这份 USABO 体验课文案和老师照片做一张新海报，不要沿用参考图的旧日期和价格。”
 - **只修复已有海报的模糊小字**
-  > “我认可第一版设计，不要改配色和构图，按 `preserve-design-text-repair` 流程只把正文和课表文字变清晰并 3 倍导出。”
+  > “我认可第一版设计，不要改配色和构图，只把正文和课表文字变清晰并 3 倍导出。”
 - **批量检查历史海报目录**
-  > “在当前海报工作区跑一遍 `workspace_audit.py`，看看哪些老项目 LOGO 不合规或缺少文案底稿。”
+  > “在当前海报文件夹跑一遍 `workspace_audit.py`，看看哪些老项目 LOGO 不合规或缺少文案底稿。”
 
 ---
 
@@ -152,8 +140,10 @@ python scripts/workspace_audit.py --root preview-demo
 ```text
 hanlin-marketing-design/
 ├── SKILL.md                             # 技能主说明（AI 自动读取）
-├── README.md                            # 团队安装与使用指南
-├── agents/openai.yaml                   # Codex 技能元数据
+├── INSTALL.md                           # 给 AI 助手的一句话自动安装指南
+├── meta.json                            # WorkBuddy / OpenClaw 技能元数据
+├── README.md                            # 团队安装与使用手册
+├── agents/openai.yaml                   # Codex 技能界面元数据
 ├── assets/
 │   └── 翰林国际教育-LOGO-02.jpg         # 固定官方 LOGO 原文件
 ├── references/

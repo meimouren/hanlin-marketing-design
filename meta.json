@@ -1,0 +1,16 @@
+{
+  "name": "hanlin-marketing-design",
+  "version": "1.0.0",
+  "homepage": "https://github.com/meimouren/hanlin-marketing-design",
+  "required_binaries": [
+    {
+      "name": "python",
+      "min_version": "3.10.0",
+      "reason": "运行 scripts/poster_kit.py、new_poster.py 与 workspace_audit.py 完成字体子集、Playwright 高清渲染与交付核验"
+    }
+  ],
+  "env": {
+    "POSTER_LOGO_PATH": "可选：覆盖默认官方 LOGO 原文件路径",
+    "POSTER_KIT_DIR": "可选：自定义 poster_kit.py 所在 scripts 目录"
+  }
+}

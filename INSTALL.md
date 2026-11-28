@@ -4,11 +4,11 @@
 
 ## 0. 这是什么
 
-翰林国际教育营销海报制作与自动核验技能（当前最新版 **v1.1.0**）：装好后，用户可让你制作明亮鲜艳且商业级质感的海报——支持 **4 套差异化海报母版（`sprint` / `editorial` / `lab` / `promo`）**、**「AI 无字纯视觉主图 + HTML 独立清晰文字」混合工作流**、8 套风格规范（`S01–S08`）、固定官方 LOGO 原文件以及跨平台 Python 出图核验工具箱；也支持对已满意的图片模型海报做「保留原设计的局部修字」。
+翰林国际教育营销海报制作与自动核验技能（当前最新版 **v2.0.0**）：内置 **3 套 SIL OFL 1.1 免费商用中文艺术标题字库**（得意黑、站酷快乐体、马善政毛笔楷书）、PS 级双层立体字效、**4 套公众号商业美工级母版（`sprint` / `editorial` / `lab` / `promo`）**、AI 纯视觉主图混合配方、固定官方 LOGO 原文件与跨平台自动核验工具箱；也支持对已有图片模型成品做「保留原设计的局部修字」。
 
 ## 1. 确定技能目录
 
-装好后应当存在 `<技能目录>/hanlin-marketing-design/SKILL.md` 与 `meta.json`。
+装好后应当存在 `<技能目录>/hanlin-marketing-design/SKILL.md`、`meta.json` 与 `assets/fonts/SmileySans-Oblique.woff2`。
 
 | 你运行在 | 技能目录 |
 | --- | --- |
@@ -20,9 +20,9 @@
 | Cursor | `<当前项目根目录>/.cursor/skills/` 或 `.agents/skills/` |
 | 不确定当前工具的目录 | 优先使用 `~/.workbuddy/skills/` 或询问用户后再放，不要自己编路径 |
 
-## 2. 下载、安装或升级到最新版
+## 2. 下载、安装或升级到最新版 v2.0.0
 
-优先使用 `git`（已安装目录会自动 `git pull --ff-only` 升级）；如果本机没有 `git`，使用免 Git 的最新 Release ZIP 覆盖解压。
+优先使用 `git`（已安装目录会自动 `git pull --ff-only` 升级）；如果本机没有 `git`，使用最新 Release ZIP 覆盖解压。
 
 ### 方式 A：使用 Git（支持首次安装与一键升级）
 
@@ -64,7 +64,7 @@ New-Item -ItemType Directory -Force $skillsDir | Out-Null
 Expand-Archive -Path $zip -DestinationPath $skillsDir -Force
 ```
 
-（若目标为第 1 步确定的其他 AI 工具目录，将上述路径中的 `~/.workbuddy/skills` 替换即可。）确认 `<技能目录>/hanlin-marketing-design/SKILL.md`、`references/visual-art-direction.md` 与 `templates/themes/editorial.py` 均已存在。
+（若目标为第 1 步确定的其他 AI 工具目录，将上述路径中的 `~/.workbuddy/skills` 替换即可。）确认 `<技能目录>/hanlin-marketing-design/SKILL.md` 与 `assets/fonts/SmileySans-Oblique.woff2` 均已就位。
 
 ## 3. 安装 Python 依赖并检查环境
 
@@ -84,18 +84,18 @@ Expand-Archive -Path $zip -DestinationPath $skillsDir -Force
    python "<技能目录>/hanlin-marketing-design/scripts/poster_kit.py" check-env
    ```
 
-确认 `check-env` 全部项通过（退出码为 0）。
+确认 `check-env` 显示 `商业艺术字：已内置 3 套 SIL OFL 1.1 标题字体` 且全部项通过（退出码为 0）。
 
 ## 4. 完成并告知用户
 
 自检通过后告诉用户：
-- 「**翰林营销海报制作技能（`hanlin-marketing-design`）已安装/更新至最新版并自检通过**，请刷新或重开一次 WorkBuddy 会话使其生效。」
+- 「**翰林营销海报制作技能已安装/更新至 `v2.0.0` 并自检通过**，请刷新或重开一次 WorkBuddy 会话使其生效。」
 - 推荐对方试一试下面任一指令：
-  1. 「用 `hanlin-marketing-design` 的 `editorial 撞色杂志风` 为这份课程大纲做海报，如有生图能力先生成一张无字主视觉放到 `hero_art`，再高清排字并附官方 LOGO。」
-  2. 「用 `lab 学院实验室风` 重排这份理化竞赛简章，填好英文眉标、核心数字和课表并核验出图。」
+  1. 「用 `hanlin-marketing-design` 的 `sprint` 蓝金冲刺母版（带麦穗战绩和 `得意黑` 立体字）为这份课程大纲做一张紧凑公众号招生海报。」
+  2. 「用 `editorial` 活页手账母版 + `站酷快乐体` 做一张体验课海报，或用 `promo` 毛笔母版做倒计时大促海报。」
   3. 「我认可这张图片模型海报的设计，不要改构图和配色，只把正文和课表文字变清晰并替换官方 LOGO。」
 
-后续制作与核验规则严格以 `<技能目录>/hanlin-marketing-design/SKILL.md` 及 `references/visual-art-direction.md` 为准。
+后续制作与核验规则以 `<技能目录>/hanlin-marketing-design/SKILL.md` 及 `references/visual-art-direction.md` 为准。
 
 ## 5. 更新与卸载
 

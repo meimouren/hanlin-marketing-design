@@ -1,8 +1,9 @@
-"""商业海报脚本 · 暖橙红金灵动转化风（promo / 灵感源自 AMC10-12 报名倒计时灵动强化版 & S05/S06）。
+"""商业海报脚本 · 红橙爆发毛笔冲刺转化版（promo v2.0 / 对标实拍设计稿 R1564 & R1568）。
 
-流程：读取 文案底稿.json → 子集字体并内嵌 → 生成 *_可编辑.html → 调用 poster_kit 核验并导出。
-支持可选 hero_bg（如橘金丝绸光波背景）与 hero_art（如立体奖杯/丝带/工具无字插画）；留空时自动渲染内置光波装饰 SVG。
-运行：python build.py
+特色：
+  1. 左上角紧凑官方 LOGO 徽标 + 高明度橘红放射线能量首屏（完美融合全幅 hero_bg）；
+  2. 引入「马善政毛笔楷书 Ma Shan Zheng」+ 粗朱红/白外描边 + 亮金渐层立体主标；
+  3. 紧凑双栏高转化卡片 + 暖金渐变大价格课表卡 + 醒目底部行动条与二维码。
 """
 import os
 import sys
@@ -77,245 +78,214 @@ def img(path, cls, alt):
     return f'<img class="{cls}" src="{kit.data_uri(ROOT / path)}" alt="{escape(alt)}">'
 
 
-def heading(key):
-    return f'<div class="sec-row">{t(key, "sec-title", "h2")}<span class="sec-rule" aria-hidden="true"></span></div>'
-
-
-def event_font_size(text_val: str) -> int:
-    n = len(text_val or '')
+def title_size(val: str) -> int:
+    n = len(val or '')
     if n <= 6:
         return 116
-    if n <= 12:
-        return 84
-    return 60
-
-
-HERO_BURST_SVG = '''
-<svg class="hero-svg" viewBox="0 0 340 340" fill="none" aria-hidden="true">
-  <path d="M28 242C90 120 220 74 322 108" stroke="#fff6cf" stroke-width="14" stroke-linecap="round" opacity=".55"/>
-  <path d="M44 274C126 164 236 126 326 154" stroke="#ffe169" stroke-width="8" stroke-linecap="round" opacity=".8"/>
-  <g transform="translate(88 92)">
-    <polygon points="86,0 112,56 172,62 126,104 140,164 86,132 32,164 46,104 0,62 60,56" fill="#fff7cf" stroke="#d9461a" stroke-width="4" stroke-linejoin="round"/>
-    <polygon points="86,26 102,62 140,66 111,93 120,132 86,112 52,132 61,93 32,66 70,62" fill="#ffd23f"/>
-  </g>
-  <rect x="44" y="54" width="26" height="26" rx="4" transform="rotate(24 57 67)" fill="#2068df" stroke="#fff" stroke-width="3"/>
-  <rect x="274" y="246" width="22" height="22" rx="4" transform="rotate(-18 285 257)" fill="#fff" opacity=".9"/>
-  <circle cx="68" cy="242" r="11" fill="#2068df" stroke="#fff" stroke-width="3"/>
-  <circle cx="294" cy="76" r="10" fill="#ffe77a"/>
-</svg>
-'''
+    if n <= 10:
+        return 96
+    return 80
 
 
 CSS = '''
 __FONTS__
-*{box-sizing:border-box}html,body{margin:0;padding:0;width:1080px;background:#fff8eb}
-body{font-family:Poster,'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;color:#28354c;-webkit-font-smoothing:antialiased}
+__DISPLAY_FONT__
+*{box-sizing:border-box}html,body{margin:0;padding:0;width:1080px;background:#fff4e2}
+body{font-family:Poster,'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',sans-serif;color:#2e2524;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}
 .poster{position:relative;width:1080px;overflow:hidden;
-  background:radial-gradient(ellipse at 0% 48%,#ffdb8366 0,transparent 30%),
-             radial-gradient(ellipse at 105% 70%,#ffdfc988 0,transparent 32%),#fff8eb}
-.header{background:#fff;padding:20px 56px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #ffe0c7}
-.logo{display:block;width:356px;height:auto}
-.header-tag{font-size:24px;line-height:1.4;font-weight:800;color:#df4b1f;border:2px solid #ffbfa0;padding:8px 20px;border-radius:999px;background:#fff8ec;transform:rotate(2deg);white-space:nowrap}
-.hero{position:relative;padding:38px 56px 50px;color:#fff;overflow:hidden;isolation:isolate;background:__HERO_BG__}
-.hero:before{content:'';position:absolute;z-index:0;width:440px;height:440px;border:2px solid #ffb982;border-radius:50%;right:-210px;top:-210px;
-  box-shadow:0 0 0 38px #ff6e2b00,0 0 0 40px #ffb982,0 0 0 78px #ff6e2b00,0 0 0 80px #ffb982}
-.hero-grid{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.hero-left{flex:1;min-width:0}
-.eyebrow{font-family:Arial,Poster,sans-serif;font-size:24px;line-height:1.35;font-weight:700;letter-spacing:2px;color:#fff2c9;margin-bottom:6px}
-.hero-event{font-family:Arial,Poster,sans-serif;font-size:__EVENT_SIZE__px;line-height:1.05;font-weight:900;letter-spacing:-3px;color:#fff;text-shadow:0 4px 0 #d9481c;padding-right:10px}
-.title{margin-top:8px;font-size:88px;line-height:1.18;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 5px 0 #d6451a}
-.subtitle{margin-top:16px;font-size:38px;line-height:1.4;font-weight:800;color:#fff5bf}
-.hero-right{flex:0 0 330px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.hero-stamp-wrap{position:relative;z-index:3;align-self:flex-end;margin-bottom:-22px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.hero-stamp-label{background:#216ee4;border:2.5px solid #fff7e9;box-shadow:5px 6px 0 #c94115;padding:5px 18px;color:#fff;font-size:24px;font-weight:800;letter-spacing:3px;transform:rotate(-5deg)}
-.hero-stamp{font-family:Arial,Poster,sans-serif;font-size:88px;line-height:1;font-weight:900;letter-spacing:-3px;color:#fffdf2;-webkit-text-stroke:2.5px #d44118;text-shadow:6px 8px 0 #bf350d;transform:rotate(-4deg);padding:0 8px}
-.hero-art{display:block;width:320px;max-height:320px;object-fit:contain;position:relative;z-index:2;transform:rotate(-5deg);filter:drop-shadow(0 16px 26px #b5340d55)}
-.hero-art.carded{width:304px;max-height:304px;background:#fff;padding:12px;border-radius:22px;border:3px solid #fff5cf;box-shadow:7px 9px 0 #c93b12;filter:none;transform:rotate(-3.5deg)}
-.hero-svg{display:block;width:320px;height:320px;position:relative;z-index:2}
-.ribbon{position:relative;z-index:3;margin-top:26px;padding:15px 28px;background:#fff8d2;border:2px solid #fff;color:#a82f12;font-size:36px;line-height:1.4;font-weight:900;letter-spacing:1.5px;text-align:center;transform:rotate(-1.2deg);box-shadow:0 7px 0 #d44b1d99}
-.hero-tags{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;justify-content:center}
-.tag{font-size:25px;line-height:1.35;font-weight:800;color:#fff;background:#ffffff29;border:1.5px solid #ffffff88;border-radius:999px;padding:6px 20px}
-.main{padding:34px 56px 0}
-.sec{margin-top:38px}
-.sec-row{display:flex;align-items:center;gap:20px;margin-bottom:20px}
-.sec-title{font-size:42px;line-height:1.35;font-weight:900;color:#283c5b;white-space:nowrap}
-.sec-rule{height:5px;flex:1;background:linear-gradient(90deg,#ffab48,#ffd37c,transparent);border-radius:6px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:32px}
-.stat-card{background:#fff;border:2px solid #ffc093;border-radius:18px;padding:20px 24px;box-shadow:0 8px 0 #ffe5bd}
-.stat-val{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
-.stat-num{font-family:Arial,sans-serif;font-size:96px;line-height:1.04;font-weight:900;letter-spacing:-4px;color:#ed4a25}
-.stat-unit{font-size:30px;font-weight:800;color:#a94c24}
-.stat-label{margin-top:6px;font-size:27px;line-height:1.5;font-weight:700;color:#4f5d73}
-.trust{padding:24px 28px;border:2px solid #ffdfc4;border-radius:20px;background:#fff;box-shadow:0 10px 24px #d97b2112}
-.trust-item{display:flex;align-items:flex-start;gap:16px}
-.trust-item+.trust-item{margin-top:16px;padding-top:16px;border-top:1px dashed #ffd8bd}
-.check{width:36px;height:36px;border-radius:50%;background:#226ad9;flex:none;position:relative;margin-top:7px}
-.check:after{content:'';position:absolute;left:9px;top:9px;width:16px;height:9px;border-left:4px solid #fff;border-bottom:4px solid #fff;transform:rotate(-45deg)}
-.body{font-size:30px;line-height:1.65;font-weight:600;color:#2e415e;min-width:0;flex:1}
-.benefits{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:4px 0}
-.benefit{padding:24px 26px 26px;border-radius:18px;background:#fff2db;border:2px solid #ffbe88;border-top:7px solid #ff763d;box-shadow:4px 7px 0 #efb46e38;transform:rotate(-0.8deg);min-width:0}
-.benefit:nth-child(even){background:#eaf3ff;border-color:#bdd8ff;border-top-color:#347ae5;box-shadow:4px 7px 0 #a8c8f638;transform:rotate(0.8deg)}
-.benefit.wide{grid-column:1/-1;transform:none;background:linear-gradient(110deg,#fff2db,#fff9ee)}
-.benefit h3{font-size:36px;line-height:1.35;font-weight:900;color:#c84c23;margin-bottom:10px}
-.benefit:nth-child(even) h3{color:#205ab5}
-.benefit p{font-size:29px;line-height:1.62;font-weight:500;color:#4e5768}
-.ticket{border:2px solid #ffb487;border-radius:22px;background:#fff;box-shadow:7px 10px 0 #ffdb95;overflow:hidden}
-.ticket-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 30px;background:linear-gradient(112deg,#fff1c8,#ffe3b3);border-bottom:2px dashed #e5b187}
-.price{font-family:Arial,Poster,sans-serif;font-size:60px;line-height:1.15;font-weight:900;color:#ed4a25;white-space:nowrap}
-.price-note{font-size:27px;line-height:1.45;font-weight:700;color:#a94c24;text-align:right;min-width:0}
-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:29px;line-height:1.45}
-th{background:#fff8eb;color:#b84518;font-weight:900;padding:15px 10px;text-align:center;border-bottom:2px solid #ffd8b8}
-td{padding:19px 10px;text-align:center;border-bottom:1px solid #f0e3d6;font-weight:600;color:#28354c}
+  background:radial-gradient(ellipse at 10% 60%,#ffe08a55 0,transparent 35%),linear-gradient(180deg,#fff5e4 0%,#ffe9cf 100%)}
+.hero{position:relative;padding:24px 44px 72px;color:#fff;text-align:center;overflow:hidden;background:__HERO_BG__}
+.hero:before{content:'';position:absolute;inset:-40% -20% auto;height:140%;background:repeating-conic-gradient(from 0deg at 50% 40%,#fff3c718 0 12deg,transparent 12deg 28deg);pointer-events:none;z-index:0}
+.hero:after{content:'';position:absolute;left:-70px;right:-70px;bottom:-54px;height:90px;background:#fff5e4;border-radius:50%;z-index:1}
+.hero-top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between}
+.logo-tab{background:#fffffffa;padding:7px 16px;border-radius:12px;box-shadow:0 6px 16px #a8290833}
+.logo{display:block;width:246px;height:auto}
+.stamp-pill{background:#1b68e0;color:#fff;border:2.5px solid #fff8dc;border-radius:999px;padding:7px 24px;font-family:Arial,Poster,sans-serif;font-size:32px;line-height:1.15;font-weight:900;box-shadow:4px 5px 0 #9c1f08;transform:rotate(2deg);white-space:nowrap}
+.hero-stage{position:relative;z-index:2;margin-top:10px;display:flex;flex-direction:column;align-items:center}
+.hero-stage.with-art{display:grid;grid-template-columns:1fr 264px;gap:16px;align-items:center;text-align:left}
+.hero-copy{display:flex;flex-direction:column;align-items:center}
+.hero-stage.with-art .hero-copy{align-items:flex-start}
+.eyebrow{font-family:Arial,Poster,sans-serif;font-size:22px;line-height:1.3;font-weight:700;letter-spacing:2.5px;color:#ffecc9;margin-bottom:4px}
+.event-banner{display:inline-block;background:linear-gradient(90deg,#fff9d9,#ffe169);color:#b0200b;padding:5px 26px;border-radius:999px;font-family:Arial,Poster,sans-serif;font-size:38px;line-height:1.2;font-weight:900;box-shadow:0 5px 0 #b82b0c}
+.brush-title{position:relative;display:inline-block;margin-top:6px;font-family:PosterDisplay,Poster,sans-serif;font-size:__TITLE_SIZE__px;line-height:1.14;letter-spacing:4px}
+.brush-title .art-stroke{position:absolute;inset:0;padding:4px 18px;color:#a81608;-webkit-text-stroke:16px #a81608;paint-order:stroke fill;text-shadow:0 7px 0 #700a02,0 14px 24px rgba(105,12,0,.4)}
+.brush-title .art-fill{position:relative;z-index:1;display:inline-block;padding:4px 18px;background:linear-gradient(180deg,#ffffff 25%,#ffe675 88%,#ffb42e 100%);-webkit-background-clip:text;color:transparent}
+.sub-ribbon{margin-top:12px;display:inline-block;background:#fff7cf;border:2.5px solid #ffdf73;border-radius:12px;padding:8px 28px;font-size:31px;line-height:1.35;font-weight:900;color:#b8280b;box-shadow:0 6px 0 #b32d0d;transform:rotate(-1deg)}
+.hero-art{display:block;width:254px;max-height:254px;object-fit:contain;justify-self:center;filter:drop-shadow(0 14px 24px #75190444)}
+.hero-art.carded{width:240px;background:#fff;padding:10px;border-radius:20px;border:3px solid #fff8dc;box-shadow:0 14px 28px #75190438;filter:none;transform:rotate(-3deg)}
+.main{position:relative;z-index:2;padding:0 44px}
+.hl-card{margin:-42px 0 18px;background:#fffffffa;border:2px solid #ffb982;border-radius:18px;padding:16px 24px;box-shadow:0 10px 24px #cc48141c;text-align:center}
+.hl-txt{font-size:29px;line-height:1.4;font-weight:900;color:#c9320e}
+.tags{display:flex;gap:10px;margin-top:10px;justify-content:center;flex-wrap:wrap}
+.tag{font-size:23px;line-height:1.3;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff6526,#ff3c26);border-radius:999px;padding:5px 18px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px;padding-top:14px;border-top:1.5px dashed #ffd1ac}
+.stat-box{text-align:center}
+.stat-num{font-family:Arial,sans-serif;font-size:52px;line-height:1;font-weight:900;color:#e63014}
+.stat-unit{font-size:24px;font-weight:900;color:#9c2c0e;margin-left:3px}
+.stat-lbl{font-size:23px;line-height:1.35;font-weight:700;color:#593e34;margin-top:4px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.card{background:#fff;border:2px solid #ffc799;border-radius:18px;padding:22px 22px 20px;box-shadow:0 8px 0 #ffe0b5;position:relative;display:flex;flex-direction:column}
+.card-blue{border-color:#b8d6ff;box-shadow:0 8px 0 #d5e8ff}
+.cap{display:inline-block;align-self:flex-start;background:linear-gradient(90deg,#ff5e24,#ff2e2e);color:#fff;font-size:26px;line-height:1.3;font-weight:900;padding:5px 22px;border-radius:999px;margin-bottom:14px}
+.cap.blue{background:linear-gradient(90deg,#1a6ae3,#3498ff)}
+.aud-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.aud-p{font-size:25px;line-height:1.55;font-weight:600;color:#273b5e;display:flex;gap:10px;align-items:flex-start;background:#f3f8ff;border-radius:12px;padding:12px 14px;border-left:4px solid #2478eb}
+.aud-p+.aud-p{margin-top:0}
+.chk{flex:0 0 26px;height:26px;border-radius:50%;background:#1e6ee5;color:#fff;font-size:16px;font-weight:900;display:grid;place-items:center;margin-top:5px}
+.feat-item+.feat-item{margin-top:10px;padding-top:10px;border-top:1px dashed #ffd5b5}
+.feat-item h3{font-size:26px;line-height:1.35;font-weight:900;color:#cc3012;margin-bottom:2px}
+.feat-item p{font-size:23px;line-height:1.5;font-weight:500;color:#4a4548}
+.ticket{margin-top:18px;background:#fff;border:2px solid #ffb278;border-radius:18px;overflow:hidden;box-shadow:0 8px 0 #ffe0ad}
+.ticket-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:linear-gradient(90deg,#ffede0,#ffe0ad);border-bottom:2px dashed #e59e62}
+.ticket-title{font-size:28px;font-weight:900;color:#b82a0a}
+.price{font-family:Arial,Poster,sans-serif;font-size:48px;line-height:1.1;font-weight:900;color:#e62614;white-space:nowrap}
+.price-note{font-size:23px;line-height:1.35;font-weight:700;color:#993e12}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:25px;line-height:1.4}
+th{background:#fff8ec;color:#a83310;font-weight:900;padding:11px 8px;text-align:center;border-bottom:1.5px solid #ffd8b5}
+td{padding:12px 8px;text-align:center;border-bottom:1px solid #f5e5d5;font-weight:600;color:#2e2524}
 tr:last-child td{border-bottom:0}
-td:first-child{color:#205ab5;font-weight:800}
-.bonus-bar{margin-top:34px;padding:18px 24px;background:#fff0c2;border:2px solid #ffbe5e;border-radius:14px;display:flex;align-items:center;gap:18px}
-.bonus-badge{flex:none;background:#ed4a25;color:#fff;font-size:26px;font-weight:900;padding:8px 20px;border-radius:999px;white-space:nowrap}
-.bonus-text{font-size:30px;line-height:1.5;font-weight:800;color:#9c3c12;min-width:0;flex:1}
-.teacher-card{background:#fff;border:2px solid #d5e2f0;border-radius:20px;padding:26px 30px;display:flex;gap:26px;align-items:flex-start;box-shadow:0 8px 0 #d9e8f280}
-.teacher-card+.teacher-card{margin-top:20px}
-.portrait{flex:0 0 182px;width:182px;height:182px;border-radius:50%;object-fit:cover;border:5px solid #ff763d;box-shadow:0 0 0 5px #fff2db}
-.teacher-info{flex:1;min-width:0}
-.teacher-info h3{font-size:36px;line-height:1.4;font-weight:900;color:#205ab5;margin-bottom:10px}
-.bio{font-size:29px;line-height:1.65;color:#394b65;font-weight:500}
-.bio+.bio{margin-top:8px}
-.bio:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff763d;margin-right:12px;vertical-align:middle}
-.footer{margin-top:44px;padding:34px 56px 38px;display:flex;align-items:center;gap:28px;
-  background:radial-gradient(ellipse at 10% 110%,#ffc34b,transparent 55%),linear-gradient(115deg,#ff8733,#ff5c2a)}
-.footer-copy{flex:1;min-width:0}
-.cta-pill{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#ffe476;border:2.5px solid #fff2ba;border-radius:999px;padding:16px 30px 18px;color:#9f3417;font-size:43px;line-height:1.35;font-weight:900;box-shadow:0 7px 0 #d94d1c;transform:rotate(-0.8deg)}
-.cta-arrow{font-family:Arial,sans-serif;font-size:46px;font-weight:400;flex:none}
-.cta-note{margin-top:18px;font-size:28px;line-height:1.5;font-weight:700;color:#fff6e8;letter-spacing:1.5px;text-align:center}
-.qr-wrap{flex:0 0 218px;background:#fff;padding:14px;border-radius:18px;box-shadow:0 8px 0 #d94d1c}
-.qr{display:block;width:190px;height:190px;image-rendering:pixelated}
+td:first-child{color:#1b60cf;font-weight:900}
+.bonus-bar{margin-top:16px;background:#fff3c4;border:2px solid #ff9b29;border-radius:12px;padding:11px 18px;display:flex;align-items:center;gap:12px}
+.bonus-pill{flex:none;background:#e62e14;color:#fff;font-size:23px;font-weight:900;padding:5px 15px;border-radius:999px;white-space:nowrap}
+.bonus-txt{font-size:25px;line-height:1.45;font-weight:800;color:#822607;min-width:0;flex:1}
+.t-sec{margin-top:18px;background:#fff;border:2px solid #d5e2f0;border-radius:18px;padding:16px 20px}
+.t-grid{display:grid;gap:14px}
+.t-grid.two{grid-template-columns:1fr 1fr}
+.t-card{display:flex;gap:16px;align-items:center}
+.t-card+.t-card{padding-top:12px;border-top:1px dashed #d8e5f2}
+.t-grid.two .t-card+.t-card{padding-top:0;border-top:0;border-left:1.5px dashed #d8e5f2;padding-left:14px}
+.portrait{flex:0 0 128px;width:128px;height:144px;border-radius:12px;object-fit:cover;border:3px solid #ff6328}
+.t-info{flex:1;min-width:0}
+.t-name{font-size:28px;line-height:1.35;font-weight:900;color:#1e5ec9;margin-bottom:6px}
+.bio{font-size:24px;line-height:1.5;font-weight:500;color:#3c4657}
+.bio+.bio{margin-top:4px}
+.bio:before{content:'•';color:#ff5424;font-weight:900;margin-right:8px}
+.footer{margin-top:20px;padding:22px 44px 26px;background:linear-gradient(110deg,#ff5624,#df241b);color:#fff;display:flex;align-items:center;gap:20px}
+.cta-pill{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#ffe46e;border:3px solid #fff7cc;border-radius:999px;padding:13px 26px;color:#8f1f07;box-shadow:0 6px 0 #a31908}
+.cta-copy{min-width:0;flex:1}
+.cta-main{font-family:PosterDisplay,Poster,sans-serif;font-size:42px;line-height:1.2;color:#8f1f07;padding-right:8px}
+.cta-note{margin-top:4px;font-size:23px;line-height:1.35;font-weight:800;color:#b83110}
+.cta-arr{font-family:Arial,sans-serif;font-size:40px;font-weight:900;flex:none}
+.qr-wrap{flex:0 0 154px;background:#fff;padding:10px;border-radius:14px;border:2px solid #ffe46e}
+.qr{display:block;width:130px;height:130px;image-rendering:pixelated}
 '''
 
 
 def build_body():
     b = ['<div class="poster">']
-    b.append(
-        '<header class="header">'
-        '<img class="logo" src="__LOGO__" alt="翰林国际教育官方LOGO">'
-        '<div class="header-tag" aria-hidden="true">限时招生 · 精品课程</div>'
-        '</header>'
-    )
+    b.append('<header class="hero"><div class="hero-top">')
+    b.append('<div class="logo-tab"><img class="logo" src="__LOGO__" alt="翰林国际教育官方LOGO"></div>')
+    if F.get('hero_stamp'):
+        b.append(t('hero_stamp', 'stamp-pill'))
+    b.append('</div>')
 
     art_path = C.get('hero_art')
     art_uri = asset_uri(art_path)
     art_cls = 'hero-art' if _has_alpha(art_path) else 'hero-art carded'
-    visual = (
-        f'<img class="{art_cls}" src="{art_uri}" alt="课程立体主视觉">'
-        if art_uri else HERO_BURST_SVG
-    )
-    stamp = (
-        f'<div class="hero-stamp-wrap"><span class="hero-stamp-label" aria-hidden="true">核心亮点</span>{t("hero_stamp", "hero-stamp")}</div>'
-        if F.get('hero_stamp') else ''
-    )
+    art_html = f'<img class="{art_cls}" src="{art_uri}" alt="课程主视觉">' if art_uri else ''
+    st_cls = 'hero-stage with-art' if art_html else 'hero-stage'
 
-    b.append('<section class="hero"><div class="hero-grid"><div class="hero-left">')
+    b.append(f'<div class="{st_cls}"><div class="hero-copy">')
     if F.get('eyebrow'):
         b.append(t('eyebrow', 'eyebrow'))
-    b.append(t('event', 'hero-event'))
-    b.append(t('title', 'title', 'h1'))
+    b.append(t('event', 'event-banner'))
+    b.append(kit.art_title_html('title', F['title'], cls='brush-title', tag='h1'))
     if F.get('subtitle'):
-        b.append(t('subtitle', 'subtitle'))
-    b.append(f'</div><div class="hero-right">{stamp}{visual}</div></div>')
-
-    if F.get('highlight'):
-        b.append(t('highlight', 'ribbon'))
-    if C.get('tags'):
-        b.append('<div class="hero-tags">' + ''.join(t(f'tags.{i}', 'tag') for i in range(len(C['tags']))) + '</div>')
-    b.append('</section>')
+        b.append(t('subtitle', 'sub-ribbon'))
+    b.append(f'</div>{art_html}</div></header>')
 
     b.append('<main class="main">')
 
     stats = [s for s in (C.get('stats') or []) if isinstance(s, dict) and s.get('num')]
-    if stats:
-        b.append('<section class="stats">')
-        for i, _ in enumerate(stats):
-            unit = t(f'stats.{i}.unit', 'stat-unit', 'span') if F.get(f'stats.{i}.unit') else ''
-            lbl = t(f'stats.{i}.label', 'stat-label') if F.get(f'stats.{i}.label') else ''
-            b.append(f'<article class="stat-card"><div class="stat-val">{t(f"stats.{i}.num", "stat-num", "span")}{unit}</div>{lbl}</article>')
+    if F.get('highlight') or C.get('tags') or stats:
+        b.append('<section class="hl-card">')
+        if F.get('highlight'):
+            b.append(t('highlight', 'hl-txt'))
+        if C.get('tags'):
+            b.append('<div class="tags">' + ''.join(t(f'tags.{i}', 'tag') for i in range(len(C['tags']))) + '</div>')
+        if stats:
+            b.append('<div class="stats-row">')
+            for i, _ in enumerate(stats):
+                unit = t(f'stats.{i}.unit', 'stat-unit', 'span') if F.get(f'stats.{i}.unit') else ''
+                lbl = t(f'stats.{i}.label', 'stat-lbl') if F.get(f'stats.{i}.label') else ''
+                b.append(f'<div class="stat-box"><div>{t(f"stats.{i}.num", "stat-num", "span")}{unit}</div>{lbl}</div>')
+            b.append('</div>')
         b.append('</section>')
 
-    if C.get('audience'):
-        b.append('<section class="sec">' + heading('audience_heading') + '<div class="trust">')
-        for i in range(len(C['audience'])):
-            b.append(f'<div class="trust-item"><span class="check" aria-hidden="true"></span>{t(f"audience.{i}", "body")}</div>')
-        b.append('</div></section>')
-
-    if C.get('features'):
-        feats = C['features']
-        odd = len(feats) % 2 == 1
-        b.append('<section class="sec">' + heading('features_heading') + '<div class="benefits">')
-        for i, _ in enumerate(feats):
-            wide = ' wide' if (odd and i == len(feats) - 1) else ''
-            b.append(
-                f'<article class="benefit{wide}">'
-                f'{t(f"features.{i}.title", "", "h3")}'
-                f'{t(f"features.{i}.text", "", "p")}'
-                f'</article>'
-            )
-        b.append('</div></section>')
+    if C.get('features') or C.get('audience'):
+        b.append('<section class="split">' if (C.get('features') and C.get('audience')) else '<section style="margin-top:16px">')
+        if C.get('features'):
+            b.append('<article class="card">' + t('features_heading', 'cap', 'h2'))
+            for i in range(len(C['features'])):
+                b.append(f'<div class="feat-item">{t(f"features.{i}.title", "", "h3")}{t(f"features.{i}.text", "", "p")}</div>')
+            b.append('</article>')
+        if C.get('audience'):
+            b.append('<article class="card card-blue">' + t('audience_heading', 'cap blue', 'h2') + '<div class="aud-body">')
+            for i in range(len(C['audience'])):
+                b.append(f'<div class="aud-p"><span class="chk" aria-hidden="true">✓</span><span style="min-width:0;flex:1">{t(f"audience.{i}", "", "span")}</span></div>')
+            b.append('</div></article>')
+        b.append('</section>')
 
     if C.get('schedule'):
-        b.append('<section class="sec schedule">' + heading('schedule_heading') + '<div class="ticket">')
+        b.append('<section class="ticket schedule"><div class="ticket-head">')
+        b.append(t('schedule_heading', 'ticket-title', 'h2'))
         if F.get('price'):
             note = t('price_note', 'price-note') if F.get('price_note') else ''
-            b.append(f'<div class="ticket-head">{t("price", "price")}{note}</div>')
-        b.append('<table><thead><tr>' + ''.join(t(f'schedule_columns.{i}', '', 'th') for i in range(len(C['schedule_columns']))) + '</tr></thead><tbody>')
+            b.append(f'<div style="text-align:right">{t("price", "price")}{note}</div>')
+        b.append('</div><table><thead><tr>' + ''.join(t(f'schedule_columns.{i}', '', 'th') for i in range(len(C['schedule_columns']))) + '</tr></thead><tbody>')
         for r, row in enumerate(C['schedule']):
             b.append('<tr>' + ''.join(
                 t(f'schedule.{r}.{c}', '', 'td', html=escape(v).replace('（', '<br>（')) for c, v in enumerate(row)) + '</tr>')
-        b.append('</tbody></table></div></section>')
+        b.append('</tbody></table></section>')
 
     bonus = C.get('bonus')
     if isinstance(bonus, dict) and F.get('bonus.text'):
-        lbl = t('bonus.label', 'bonus-badge') if F.get('bonus.label') else ''
-        b.append(f'<section class="bonus-bar">{lbl}{t("bonus.text", "bonus-text")}</section>')
+        lbl = t('bonus.label', 'bonus-pill') if F.get('bonus.label') else '<div class="bonus-pill" aria-hidden="true">报名加赠</div>'
+        b.append(f'<section class="bonus-bar">{lbl}{t("bonus.text", "bonus-txt")}</section>')
     elif isinstance(bonus, str) and F.get('bonus'):
-        b.append(f'<section class="bonus-bar"><span class="bonus-badge" aria-hidden="true">报名加赠</span>{t("bonus", "bonus-text")}</section>')
+        b.append(f'<section class="bonus-bar"><div class="bonus-pill" aria-hidden="true">报名加赠</div>{t("bonus", "bonus-txt")}</section>')
 
     if C.get('teachers'):
-        b.append('<section class="sec">' + heading('teacher_heading'))
+        gcls = 't-grid two' if len(C['teachers']) >= 2 else 't-grid'
+        b.append('<section class="t-sec">' + t('teacher_heading', 'cap blue', 'h2') + f'<div class="{gcls}">')
         for i, teacher in enumerate(C['teachers']):
             photo = img(teacher['photo'], 'portrait', teacher['name'] + '原始照片') if teacher.get('photo') else ''
             bios = ''.join(t(f'teachers.{i}.bio.{j}', 'bio', 'p') for j, val in enumerate(teacher.get('bio', [])) if val)
-            b.append(f'<article class="teacher-card">{photo}<div class="teacher-info">{t(f"teachers.{i}.name", "", "h3")}{bios}</div></article>')
-        b.append('</section>')
+            b.append(f'<article class="t-card">{photo}<div class="t-info">{t(f"teachers.{i}.name", "t-name", "h3")}{bios}</div></article>')
+        b.append('</div></section>')
 
     b.append('</main>')
 
     qr = f'<div class="qr-wrap">{img(C["qr"], "qr", "咨询二维码")}</div>' if C.get('qr') else ''
     cta_note = t('cta_note', 'cta-note') if F.get('cta_note') else ''
-    b.append(
-        f'<footer class="footer"><div class="footer-copy">'
-        f'<div class="cta-pill">{t("cta", "", "span")}<span class="cta-arrow" aria-hidden="true">→</span></div>'
-        f'{cta_note}</div>{qr}</footer>'
-    )
+    b.append(f'<footer class="footer"><div class="cta-pill"><div class="cta-copy">{t("cta", "cta-main")}{cta_note}</div><span class="cta-arr" aria-hidden="true">→</span></div>{qr}</footer>')
     b.append('</div>')
     return ''.join(b)
 
 
 def main():
-    fonts = kit.font_faces_css(kit.copy_text(C) + NAME, A)
+    text_pool = kit.copy_text(C) + NAME
+    fonts = kit.font_faces_css(text_pool, A)
+    disp = kit.display_font_css(text_pool, A, style='brush')
     bg_uri = asset_uri(C.get('hero_bg'))
     hero_bg_css = (
-        f"linear-gradient(115deg,#ff5e25aa,#ff8c2c77),url('{bg_uri}') center/cover no-repeat"
+        f"linear-gradient(120deg,#ff4d1ab8,#ff842480),url('{bg_uri}') center/cover no-repeat"
         if bg_uri else
-        'radial-gradient(circle at 88% 18%,#ffda6e88 0,transparent 46%),linear-gradient(135deg,#ff5a23 0%,#ff8b2c 100%)'
+        'radial-gradient(circle at 50% 28%,#ffa62b 0%,#ff5924 62%,#dc2416 100%)'
     )
     css = (
         CSS.replace('__FONTS__', fonts)
+        .replace('__DISPLAY_FONT__', disp)
         .replace('__HERO_BG__', hero_bg_css)
-        .replace('__EVENT_SIZE__', str(event_font_size(C.get('event', ''))))
+        .replace('__TITLE_SIZE__', str(title_size(C.get('title', ''))))
     )
     html = (f'<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=1080">'
             f'<title>{escape(NAME)}</title><style>{css}</style></head><body>{build_body()}</body></html>')
     html = html.replace('__LOGO__', kit.data_uri(LOGO))
     source = ROOT / f'{NAME}_可编辑.html'
     source.write_text(html, encoding='utf-8')
-    record = kit.render(source, name=NAME, copy=C, crops=[('.schedule', '课表')],
+    record = kit.render(source, name=NAME, copy=C, crops=[('.schedule', '课表'), ('.hero', '首屏艺术字')],
                         qr_expect=[C['qr_target']] if C.get('qr_target') else None, logo_path=LOGO)
     sys.exit(0 if record['passed'] else 1)
 

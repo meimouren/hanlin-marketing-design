@@ -39,12 +39,6 @@ KIT_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = KIT_DIR.parent
 DEFAULT_LOGO = SKILL_ROOT / 'assets' / '翰林国际教育-LOGO-02.jpg'
 LOGO_FILENAME = '翰林国际教育-LOGO-02.jpg'
-FONTS_DIR = SKILL_ROOT / 'assets' / 'fonts'
-DISPLAY_FONTS = {
-    'smiley': 'SmileySans-Oblique.woff2',
-    'kuaile': 'ZCOOLKuaiLe-Regular.woff2',
-    'brush': 'MaShanZheng-Regular.woff2',
-}
 
 # 常用于排版但不一定出现在底稿里的字符，保证子集字体不缺字
 EXTRA_CHARS = (
@@ -260,54 +254,6 @@ def font_faces_css(text: str, out_dir, family: str = 'Poster') -> str:
             print(f"⚠ 字体子集化失败（{cand['label']}）：{exc}，尝试下一个候选字体", file=sys.stderr)
     print('⚠ 未找到可子集化的中文字体，将回退至系统默认字体栈', file=sys.stderr)
     return ''
-
-
-def resolve_display_font(style: str = 'smiley') -> Path | None:
-    """定位内置开源商业艺术字体（smiley/kuaile/brush）或系统学术宋体（serif）。"""
-    if style == 'serif':
-        dirs = _system_font_dirs()
-        for fname in ('NotoSerifSC-VF.ttf', 'SourceHanSerifSC-VF.ttf', 'SourceHanSerifCN-VF.ttf',
-                      'NotoSerifSC-Bold.ttf', 'STSONG.TTF', 'simsun.ttc'):
-            hit = _locate_font_file(dirs, fname)
-            if hit:
-                return hit
-        return None
-    fname = DISPLAY_FONTS.get(style)
-    if not fname:
-        return None
-    for base in (FONTS_DIR, KIT_DIR / 'fonts'):
-        p = base / fname
-        if p.is_file():
-            return p
-    return None
-
-
-def display_font_css(text: str, out_dir, style: str = 'smiley', family: str = 'PosterDisplay') -> str:
-    """按标题文案子集化商业海报艺术字体（得意黑/站酷快乐体/马善政毛笔/学术宋体）并输出 @font-face。"""
-    src = resolve_display_font(style)
-    if not src:
-        print(f'⚠ 未找到商业艺术字体 {style}，将回退至正文字体栈', file=sys.stderr)
-        return ''
-    out_dir = Path(out_dir)
-    try:
-        f = subset_font(text, out_dir / f'display-{style}-subset.woff2', src)
-        weight = '100 900' if '-VF' in src.name else '400 900'
-        return (f"@font-face{{font-family:{family};src:url('{data_uri(f)}') format('woff2');"
-                f"font-weight:{weight};font-style:normal;font-display:block}}")
-    except Exception as exc:
-        print(f'⚠ 商业艺术字子集化失败（{style} / {src.name}）：{exc}', file=sys.stderr)
-        return ''
-
-
-def art_title_html(key: str, text: str, cls: str = 'art-title', tag: str = 'h1', html: str | None = None) -> str:
-    """输出双层 PS 级立体艺术字：底层负责粗白描边与 3D 挤出阴影，顶层负责渐变/高亮填色并绑定 data-copy。"""
-    inner = htmllib.escape(text) if html is None else html
-    return (
-        f'<{tag} class="{cls}">'
-        f'<span class="art-stroke" aria-hidden="true">{inner}</span>'
-        f'<span class="art-fill" data-copy="{htmllib.escape(key)}">{inner}</span>'
-        f'</{tag}>'
-    )
 
 
 def fill(template: str, copy: dict | None = None, assets: dict | None = None) -> str:
@@ -684,12 +630,6 @@ def check_env(logo_path=None) -> int:
         print(f"  ✓ 中文字体：{top['label']}（{', '.join(str(e[1]) for e in top['entries'])}）")
     else:
         print('  ⚠ 未发现预设中文字体文件，渲染时将回退系统默认字体栈')
-
-    ready_disp = [k for k in DISPLAY_FONTS if resolve_display_font(k)]
-    if len(ready_disp) == len(DISPLAY_FONTS):
-        print(f"  ✓ 商业艺术字：已内置 {len(ready_disp)} 套 SIL OFL 1.1 标题字体（{', '.join(ready_disp)}）")
-    else:
-        print(f'  ⚠ 商业艺术字缺失部分字体，当前可用：{ready_disp}')
 
     logo = resolve_logo(logo_path)
     if logo.exists():

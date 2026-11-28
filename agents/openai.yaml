@@ -1,4 +1,4 @@
 interface:
   display_name: "翰林营销海报制作"
-  short_description: "内置 SIL OFL 商业艺术字库与立体字效 + 4 套公众号美工级海报母版 + 自动核验工具箱"
-  default_prompt: "使用 $hanlin-marketing-design，选用公众号美工级母版与内置商业艺术标题字体，优先配合无字 AI 主视觉，通过工具箱高清排字并核验出图。"
+  short_description: "4 套商业级海报母版 + AI 主视觉混合排版 + HTML/Playwright 高清核验出图工具箱"
+  default_prompt: "使用 $hanlin-marketing-design，先选定商业视觉主题并优先结合无字 AI 主视觉，再通过工具箱完成高清独立文字排版与自动核验出图。"

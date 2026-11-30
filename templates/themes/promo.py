@@ -193,11 +193,11 @@ td:first-child{color:#205ab5;font-weight:800}
 
 def build_body():
     b = ['<div class="poster">']
+    stamp = t('hero_stamp', 'header-tag') if F.get('hero_stamp') else ''
     b.append(
         '<header class="header">'
         '<img class="logo" src="__LOGO__" alt="翰林国际教育官方LOGO">'
-        '<div class="header-tag" aria-hidden="true">限时招生 · 精品课程</div>'
-        '</header>'
+        f'{stamp}</header>'
     )
 
     art_path = C.get('hero_art')
@@ -207,10 +207,6 @@ def build_body():
         f'<img class="{art_cls}" src="{art_uri}" alt="课程立体主视觉">'
         if art_uri else HERO_BURST_SVG
     )
-    stamp = (
-        f'<div class="hero-stamp-wrap"><span class="hero-stamp-label" aria-hidden="true">核心亮点</span>{t("hero_stamp", "hero-stamp")}</div>'
-        if F.get('hero_stamp') else ''
-    )
 
     b.append('<section class="hero"><div class="hero-grid"><div class="hero-left">')
     if F.get('eyebrow'):
@@ -219,7 +215,7 @@ def build_body():
     b.append(t('title', 'title', 'h1'))
     if F.get('subtitle'):
         b.append(t('subtitle', 'subtitle'))
-    b.append(f'</div><div class="hero-right">{stamp}{visual}</div></div>')
+    b.append(f'</div><div class="hero-right">{visual}</div></div>')
 
     if F.get('highlight'):
         b.append(t('highlight', 'ribbon'))

@@ -188,11 +188,11 @@ td:first-child{color:#087e68;font-weight:900}
 
 def build_body():
     b = ['<div class="poster">']
+    stamp = t('hero_stamp', 'folio-tag') if F.get('hero_stamp') else ''
     b.append(
         '<header class="header">'
         '<img class="logo" src="__LOGO__" alt="翰林国际教育官方LOGO">'
-        '<div class="folio-tag" aria-hidden="true">HANLIN EDITORIAL · 课程专题</div>'
-        '</header>'
+        f'{stamp}</header>'
     )
 
     art_uri = asset_uri(C.get('hero_art'))
@@ -200,7 +200,6 @@ def build_body():
         f'<img class="hero-art" src="{art_uri}" alt="课程主视觉插画">'
         if art_uri else HERO_COLLAGE_SVG
     )
-    stamp = t('hero_stamp', 'hero-stamp') if F.get('hero_stamp') else ''
 
     b.append('<section class="hero"><div class="hero-grid"><div class="hero-left">')
     if F.get('eyebrow'):
@@ -209,7 +208,7 @@ def build_body():
     b.append(t('title', 'title-sticker', 'h1'))
     if F.get('subtitle'):
         b.append(t('subtitle', 'subtitle'))
-    b.append(f'</div><div class="hero-right">{stamp}{visual}</div></div></section>')
+    b.append(f'</div><div class="hero-right">{visual}</div></div></section>')
 
     if F.get('highlight') or C.get('tags'):
         b.append('<div class="benefits">')

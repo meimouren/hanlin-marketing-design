@@ -206,11 +206,11 @@ td:first-child{color:#1466dc;font-weight:800}
 
 def build_body():
     b = ['<div class="poster"><div class="topline"></div>']
+    stamp = t('hero_stamp', 'season-tag') if F.get('hero_stamp') else ''
     b.append(
         '<header class="header">'
         '<img class="logo" src="__LOGO__" alt="翰林国际教育官方LOGO">'
-        '<div class="season-tag" aria-hidden="true">LAB SERIES · 官方课程体系</div>'
-        '</header>'
+        f'{stamp}</header>'
     )
 
     art_path = C.get('hero_art')
@@ -219,7 +219,6 @@ def build_body():
         f'<img class="{_art_cls(art_path)}" src="{art_uri}" alt="学科实验室主视觉">'
         if art_uri else HERO_LAB_SVG
     )
-    stamp = t('hero_stamp', 'hero-stamp') if F.get('hero_stamp') else ''
 
     b.append('<section class="hero"><div class="hero-grid"><div class="hero-left">')
     if F.get('eyebrow'):
@@ -228,7 +227,7 @@ def build_body():
     b.append(t('title', 'title', 'h1'))
     if F.get('subtitle'):
         b.append(t('subtitle', 'subtitle'))
-    b.append(f'</div><div class="hero-right">{stamp}{visual}</div></div></section>')
+    b.append(f'</div><div class="hero-right">{visual}</div></div></section>')
 
     if F.get('highlight') or C.get('tags'):
         b.append('<div class="ribbon">')

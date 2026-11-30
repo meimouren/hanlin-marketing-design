@@ -141,7 +141,7 @@ h1,h2,h3,p{margin:0}
 .topline{height:10px;background:linear-gradient(90deg,#0958cf 0 72%,#ff9b1c 72% 100%)}
 .brandbar{background:#fff;padding:20px 56px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid #d5e8fb}
 .logo{display:block;width:348px;height:auto}
-.brand-folio{font-size:24px;font-weight:800;letter-spacing:2px;color:#0b60d4;background:#eef6ff;border:1.5px solid #b5d6fa;padding:9px 20px;border-radius:10px;white-space:nowrap}
+.brand-folio{font-family:Arial,Poster,sans-serif;font-size:28px;line-height:1.2;font-weight:900;letter-spacing:1px;color:#6e2d00;background:linear-gradient(110deg,#ffe05a,#ffb124);border:2px solid #f7c74a;padding:8px 22px;border-radius:999px;white-space:nowrap}
 .hero{position:relative;padding:42px 56px 94px;color:#fff;overflow:hidden;isolation:isolate;
   background:__HERO_BG__}
 .hero:before{content:'';position:absolute;width:620px;height:620px;right:-210px;top:-220px;border-radius:50%;
@@ -227,11 +227,11 @@ td:first-child{color:#0952b8;font-weight:900}
 
 def build_body():
     b = ['<div class="poster"><div class="topline"></div>']
+    stamp = t('hero_stamp', 'brand-folio') if F.get('hero_stamp') else ''
     b.append(
         '<header class="brandbar">'
         '<img class="logo" src="__LOGO__" alt="翰林国际教育官方LOGO">'
-        '<div class="brand-folio" aria-hidden="true">HANLIN EDITION · 招生简章</div>'
-        '</header>'
+        f'{stamp}</header>'
     )
 
     art_path = C.get('hero_art')
@@ -241,7 +241,6 @@ def build_body():
         f'<img class="{art_cls}" src="{art_uri}" alt="课程主视觉插画">'
         if art_uri else HERO_SVG
     )
-    stamp = t('hero_stamp', 'hero-stamp') if F.get('hero_stamp') else ''
 
     b.append('<section class="hero"><div class="hero-grid"><div class="hero-copy">')
     if F.get('eyebrow'):
@@ -250,7 +249,7 @@ def build_body():
     b.append(t('title', 'title', 'h1'))
     if F.get('subtitle'):
         b.append(t('subtitle', 'subtitle'))
-    b.append(f'</div><div class="hero-stage">{stamp}{visual}</div></div></section>')
+    b.append(f'</div><div class="hero-stage">{visual}</div></div></section>')
 
     if F.get('highlight') or C.get('tags'):
         b.append('<div class="bridge">')
